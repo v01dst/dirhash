@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dirhash"
+version = "0.1.0"
+description = "Checksum manifests for directory trees: create and verify file integrity. Pure Python stdlib."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "v01dst" }]
+keywords = ["checksum", "hash", "integrity", "manifest", "cli"]
+classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License"]
+
+[project.scripts]
+dirhash = "dirhash:main"
+
+[tool.setuptools]
+py-modules = ["dirhash"]
