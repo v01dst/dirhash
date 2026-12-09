@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = [
     "hash_file", "build_manifest", "manifest_to_text", "parse_manifest",
     "manifest_to_dict", "manifest_from_dict", "verify", "main", "__version__",
@@ -144,6 +144,7 @@ def build_parser():
     v.add_argument("--ignore", action="append", default=[])
     v.add_argument("--no-added", action="store_true", help="ignore files not in the manifest")
     v.add_argument("--quiet", action="store_true", help="print nothing on success")
+    v.add_argument("--format", choices=["text", "json"], default="text")
     return p
 
 
@@ -175,6 +176,9 @@ def main(argv=None):
         print(f"error: {exc}", file=sys.stderr)
         return 2
     problems = result["modified"] + result["missing"] + result["added"]
+    if args.format == "json":
+        print(json.dumps(result, indent=2))
+        return 1 if problems else 0
     if not args.quiet or problems:
         for rel in result["modified"]:
             print(f"MODIFIED {rel}")

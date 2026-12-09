@@ -64,6 +64,22 @@ class TestDirhash(unittest.TestCase):
         self.assertNotIn(".secret", manifest["files"])
         self.assertEqual(verify(self.root, manifest)["added"], [])
 
+    def test_cli_verify_json(self):
+        import io as _io
+        from contextlib import redirect_stdout as _rs
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest_path = Path(tmp) / "M"
+            with _rs(_io.StringIO()):
+                dirhash.main(["create", str(self.root), "--out", str(manifest_path)])
+            (self.root / "a.txt").write_text("changed", encoding="utf-8")
+            out = _io.StringIO()
+            with _rs(out):
+                rc = dirhash.main(["verify", str(self.root), "--manifest",
+                                   str(manifest_path), "--format", "json"])
+            self.assertEqual(rc, 1)
+            payload = __import__("json").loads(out.getvalue())
+            self.assertEqual(payload["modified"], ["a.txt"])
+
     def test_cli_create_and_verify(self):
         with tempfile.TemporaryDirectory() as tmp:
             manifest_path = Path(tmp) / "MANIFEST"
